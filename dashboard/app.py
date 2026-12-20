@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 import archive
+import late
 import results
 import speaking
 
@@ -88,6 +89,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(speaking.SENTENCES.read_bytes(), "application/json; charset=utf-8")
         elif path == "/results":
             done = results.load(self.folder) | self.speaking_done() | self.waiting()
+            for key, result in done.items():
+                result["late"] = late.is_late(self.folder.parent, key)
             self.reply(list(done.values()))
         elif path.startswith("/video/") and path[7:].rpartition("/")[0] in (
                 self.waiting() | self.speaking_done()):

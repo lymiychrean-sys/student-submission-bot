@@ -46,6 +46,7 @@
   #list button.sent { background: var(--green-wash); }
   #list button[aria-current="true"] { border-color: var(--accent); }
   #list small { display: block; color: var(--muted); font-size: 12.5px; }
+  .late { color: var(--red); }
   .state { font-size: 12px; white-space: nowrap; color: var(--muted); }
   .state.pending, .state.approved { color: var(--ink); }
   .state.sent { color: var(--green); }
@@ -255,6 +256,7 @@ function row(r) {
   const item = document.createElement("button");
   const text = element("span", "", r.student);
   text.append(element("small", "", r.status === "score" ? r.homework : `${r.homework} · ${r.score}/${r.out_of}`));
+  if (r.late) text.lastChild.append(element("span", "late", " · Late"));
   item.className = state(r);
   item.append(text, element("span", `state ${state(r)}`, (r.status === "sent" ? "✓ " : "") + LABELS[state(r)]));
   item.setAttribute("aria-current", r.id === current);
@@ -299,7 +301,7 @@ function render() {
   $("empty").hidden = !!r;
   if (!r) return;
   $("name").textContent = r.student;
-  $("homework").textContent = `${r.homework} · ${r.id.split("/").pop()}`;
+  $("homework").textContent = `${r.homework} · ${r.id.split("/").pop()}${r.late ? " · Late" : ""}`;
   if (scoring) return;
   $("edit").hidden = !r.parts;
   $("score").textContent = r.score;

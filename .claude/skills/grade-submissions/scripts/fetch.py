@@ -29,12 +29,12 @@ def request(token, url):
 
 
 def list_keys(token, objects, prefix):
-    """Yield the name of every stored object that starts with the prefix."""
+    """Yield every stored object whose name starts with the prefix."""
     params = {"prefix": prefix}
     while True:
         query = urllib.parse.urlencode(params)
         page = json.loads(request(token, f"{objects}?{query}"))
-        yield from (item["key"] for item in page["result"])
+        yield from page["result"]
         info = page.get("result_info") or {}
         if not info.get("is_truncated"):
             return
@@ -62,13 +62,20 @@ def main():
     account = json.loads(request(token, f"{API}/accounts"))["result"][0]["id"]
     objects = f"{API}/accounts/{account}/r2/buckets/{BUCKET}/objects"
     removed = archived()
-    for key in list_keys(token, objects, "submissions/"):
+    uploaded = {}
+    for item in list_keys(token, objects, "submissions/"):
+        key = item["key"]
         _, homework, student, name = key.split("/")
+        uploaded[f"{student}/{homework}/{name}"] = item["last_modified"]
         path = ROOT / "work" / "submissions" / student / homework / name
         if not path.exists() and (student, homework, name) not in removed:
             save(token, objects, key, path)
+    # The dashboard needs these to tell which work is late.
+    (ROOT / "work").mkdir(exist_ok=True)
+    (ROOT / "work" / "uploaded.json").write_text(json.dumps(uploaded, indent=2))
     # A key may be replaced, so each one is compared again.
-    for key in list_keys(token, objects, "keys/"):
+    for item in list_keys(token, objects, "keys/"):
+        key = item["key"]
         save(token, objects, key, ROOT / "answer-keys" / key.removeprefix("keys/"))
 
 

@@ -12,7 +12,8 @@ Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions
 
 ## Steps
 
-1. Fetch: `uv run python SKILL/scripts/fetch.py`
+1. Fetch: `uv run python SKILL/scripts/fetch.py`, then update `work/due.json`
+   as described under Late work.
 2. Find work to mark: files in `work/submissions/<student>/<type>/` with no
    matching `work/marked/<student>/<type>/<date>.json`. Files from one student,
    type and date are pages of one submission.
@@ -61,6 +62,21 @@ Scores" (id `1GwMn9oWkW9IPv0xNFsUnZmb4gzk-krrhSBapuCNR8aU`).
   "Max score" differs from what was marked.
 - After writing, read the cells back, then set `"logged": "<date>"` in the marks
   file.
+
+## Late work
+
+Work is late after 1 pm (Cambodia time) on its due date. Due dates are on the
+sheet's `Settings` tab under "Homework due dates".
+
+- On every run, copy them to `work/due.json` as `{type: "YYYY-MM-DD"}`, using the
+  homework type ids: `reading` is Week 2 Reading, `writing-task-1` is Week 3
+  Writing task 1, `writing-task-2` is Week 4 Writing task 2 and `speaking` is
+  Speaking part 3. A type with no date is never late.
+- `uv run python dashboard/late.py` lists the late submissions.
+- When recording a score, tick the matching `late?` box on the `Homework` tab for
+  late work. For speaking, compare each part with its own due date. Leave a box
+  the teacher has already ticked. Record the raw score; the sheet applies the
+  penalty (4 points for submitting instead of 7).
 
 ## Reading and listening
 

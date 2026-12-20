@@ -30,6 +30,7 @@ _Screenshots use made-up students._
 - Change a speaking score any time.
 - Delete one assignment, or clear the lot for a new term. A copy is kept.
 - Sent scores land in your Google Sheet on the next marking run.
+- Work sent after 1 pm on its due date is marked **Late**. Set the dates on the sheet's **Settings** tab.
 
 To start marking, double-click `start.command`.
 
