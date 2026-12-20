@@ -2,18 +2,22 @@
 
 A Telegram bot for collecting and grading IELTS preparation homework. Students submit their work, Claude grades it, the teacher approves it, and the bot returns it.
 
-**Status:** planning. Nothing is built yet.
+**Status:** in development. Registration, submission and storage are deployed and working. Grading, review and sending are not built.
 
 ## How it works
 
 1. A student registers with the bot by giving their name.
-2. The student picks a homework type and uploads a PDF, photos or video.
+2. The student picks a homework type, then uploads a PDF, photos or video. Each submission needs a new choice; photos sent together as one album count once.
 3. Files are stored in Cloudflare R2, tagged with name, homework type and date.
 4. The teacher runs a grading skill in Claude Code, which produces a marked PDF, score and feedback for each submission.
 5. The teacher reviews, edits and approves the results in a local dashboard.
 6. The bot sends approved work to students, and scores are recorded in Google Sheets.
 
 Nothing reaches a student without the teacher's approval.
+
+## Homework types
+
+The teacher adds or removes types with the **Edit homework types** button (shown after `/start`). `/addtype Name` and `/removetype Name` also work. To rename a type, remove it and add the new name.
 
 ## Videos
 
@@ -31,6 +35,71 @@ The standard Telegram Bot API limits bot downloads to 20 MB, so larger videos ca
 | Review | Local web dashboard |
 | Records | Google Sheets |
 
-## Configuration
+## Setup
 
-Secrets (bot token, Cloudflare keys, Google service account) go in `.env`, which is not committed.
+Requirements: [uv](https://docs.astral.sh/uv/), Node.js, a Telegram account and a Cloudflare account with R2 enabled.
+
+### 1. Create the bot
+
+In Telegram, message `@BotFather`, send `/newbot` and copy the token.
+
+### 2. Add secrets
+
+Put these in `.env`. It is ignored by git; never commit or share it.
+
+```
+BOT_TOKEN=token-from-botfather
+WEBHOOK_SECRET=a-long-random-string
+```
+
+Generate the secret with `openssl rand -hex 32`.
+
+### 3. Deploy
+
+```sh
+uv run pywrangler login
+uv run pywrangler r2 bucket create student-submissions
+uv run pywrangler deploy
+uv run pywrangler secret put BOT_TOKEN
+uv run pywrangler secret put WEBHOOK_SECRET
+```
+
+Each `secret put` asks for the value; paste the one from `.env`. Deploy prints the bot's URL.
+
+### 4. Connect Telegram to the bot
+
+Replace `YOUR_WORKER_URL` with that URL:
+
+```sh
+set -a; source .env; set +a
+curl "https://api.telegram.org/bot$BOT_TOKEN/setWebhook" \
+  -d "url=YOUR_WORKER_URL" \
+  -d "secret_token=$WEBHOOK_SECRET"
+```
+
+### 5. Set the teacher account
+
+Send `/id` to your bot, then save the number:
+
+```sh
+uv run pywrangler secret put TEACHER_CHAT_ID
+```
+
+Do this before students use the bot. Until then, videos are not forwarded and videos over 20 MB are refused.
+
+## Everyday use
+
+| Task | How |
+| --- | --- |
+| Register (student, once) | `/start`, then type their name |
+| Submit (student) | Tap a homework type, then send the file |
+| Add or remove a type (teacher) | **Edit homework types** button |
+| Update the live bot after code changes | `uv run pywrangler deploy` |
+| View live logs | `uv run pywrangler tail` |
+
+## Development
+
+```sh
+uv run pytest              # tests
+uv run pywrangler dev      # run the bot locally, using .env
+```

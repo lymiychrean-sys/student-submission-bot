@@ -2,7 +2,9 @@
 
 A Telegram bot where IELTS preparation students submit homework. Claude grades it, the teacher reviews it, and the bot returns it to the student.
 
-Status: planning. Nothing is built yet.
+Status: the bot (registration, submission, storage) is deployed at `student-submission-bot.student-submission.workers.dev` (@hwsubmission_bot). Listening and reading grading is the `grade-submissions` skill (keys in `answer-keys/`, output in `work/`, both ignored by git). Writing grading, dashboard and sending are not built.
+
+The bot is a Python Worker: `src/entry.py` and `src/student_submission/`. Test with `uv run pytest`. The teacher edits homework types with bot commands; each type's id names its rubric folder.
 
 ## Background
 

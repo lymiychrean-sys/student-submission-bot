@@ -1,7 +1,7 @@
 [project]
 name = "student-submission"
 version = "0.1.0"
-description = "Add your description here"
+description = "Telegram bot for collecting and grading IELTS homework"
 readme = "README.md"
 authors = [
     { name = "lymiy", email = "lymiychrean@gmail.com" }
@@ -9,9 +9,16 @@ authors = [
 requires-python = ">=3.13"
 dependencies = []
 
-[project.scripts]
-student-submission = "student_submission:main"
-
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "workers-py>=1.17.10",
+    "workers-runtime-sdk>=1.9.7",
+]
+grading = [
+    "pymupdf>=2.3",
+]

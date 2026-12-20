@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from student-submission!")
+"""Telegram bot for collecting IELTS homework."""

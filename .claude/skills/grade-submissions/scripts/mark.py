@@ -1,0 +1,72 @@
+"""Find text in a submission and draw red marking on it.
+
+mark.py words FILE...             list each line of text with its position
+mark.py mark OUT MARKS FILE...    write the marked PDF and fill in the score
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pymupdf
+
+RED = (0.85, 0, 0)
+FONT_SIZE = 11
+
+
+def load(files):
+    """Join PDFs and images into one document."""
+    document = pymupdf.open()
+    for file in files:
+        source = pymupdf.open(file)
+        if not source.is_pdf:
+            source = pymupdf.open("pdf", source.convert_to_pdf())
+        document.insert_pdf(source)
+    return document
+
+
+def words(files):
+    """Print page sizes and the box around every line of text."""
+    for number, page in enumerate(load(files), start=1):
+        print(f"page {number} size {page.rect.width:.0f}x{page.rect.height:.0f}")
+        for block in page.get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                text = "".join(span["text"] for span in line["spans"]).strip()
+                if text:
+                    print([round(value) for value in line["bbox"]], text)
+
+
+def mark(out, marks_file, files):
+    """Circle each wrong answer, write the correct one and add the score."""
+    marks_path = Path(marks_file)
+    marks = json.loads(marks_path.read_text())
+    document = load(files)
+
+    for wrong in marks["wrong"]:
+        page = document[wrong["page"] - 1]
+        box = pymupdf.Rect(wrong["box"]) + (-4, -2, 4, 2)
+        page.draw_oval(box, color=RED, width=1.2)
+        answer = wrong["correct"]
+        x, y = box.x1 + 6, box.y1 - 4
+        if x + pymupdf.get_text_length(answer, fontsize=FONT_SIZE) > page.rect.width:
+            x, y = box.x0, box.y0 - 2
+        x, y = wrong.get("at", (x, y))
+        page.insert_text((x, y), answer, fontsize=FONT_SIZE, color=RED)
+
+    marks["score"] = marks["total"] - len(marks["wrong"])
+    marks["status"] = "pending"
+    note = f"Score: {marks['score']}/{marks['total']}"
+    document[0].insert_text((36, 30), note, fontsize=16, color=RED)
+
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    document.save(out)
+    marks_path.write_text(json.dumps(marks, indent=2))
+    print(note, "->", out)
+
+
+if __name__ == "__main__":
+    command, *arguments = sys.argv[1:]
+    if command == "words":
+        words(arguments)
+    else:
+        mark(arguments[0], arguments[1], arguments[2:])

@@ -1,0 +1,8 @@
+{
+  "name": "student-submission-bot",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-19",
+  "compatibility_flags": ["python_workers"],
+  "vars": { "TELEGRAM_API": "https://api.telegram.org" },
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "student-submissions" }]
+}
