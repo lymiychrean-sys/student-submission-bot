@@ -15,6 +15,8 @@ A Telegram bot for collecting and grading IELTS preparation homework. Students s
 
 Nothing reaches a student without the teacher's approval.
 
+![How homework travels, and what the student and teacher do](docs/flow.png)
+
 ## Homework types
 
 The teacher adds or removes types with the **Edit homework types** button (shown after `/start`). `/addtype Name` and `/removetype Name` also work. To rename a type, remove it and add the new name.
@@ -102,7 +104,7 @@ Do this before students use the bot. Until then, videos are not forwarded and vi
 1. In Claude Code, say "grade new submissions".
 2. Run `uv run python dashboard/app.py`. The dashboard opens in the browser.
 3. Check each PDF, edit its feedback and click **Approve**.
-4. Click **Send all approved**, then click again to confirm.
+4. Click **Send all approved**. Sending cannot be undone.
 
 The dashboard reads `BOT_TOKEN` from `.env`. A failed send stays approved and shows the reason.
 
