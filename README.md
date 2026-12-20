@@ -30,6 +30,7 @@ _Screenshots use made-up students._
 - Change a speaking score any time.
 - Delete one assignment, or clear the lot for a new term. A copy is kept.
 - Sent scores land in your Google Sheet on the next marking run.
+- Get a Telegram notification when work comes in.
 - Work sent after 1 pm on its due date is marked **Late**. Set the dates on the sheet's **Settings** tab.
 
 To start marking, double-click `start.command`.
@@ -47,6 +48,21 @@ To start marking, double-click `start.command`.
 
 The teacher adds or removes types with the **Edit homework types** button (shown after `/start`). `/addtype Name` and `/removetype Name` also work. To rename a type, remove it and add the new name.
 
+## Notifications
+
+Lumi messages the teacher when work arrives, for example `Sok Dara sent Reading (25 Dec, 14:10).` A PDF or photo sends only that line, once per album. A video is forwarded with the student's name, homework type and time.
+
+## Late penalty
+
+Work is late after 1 pm (Cambodia time) on its due date, set under **Homework due dates** on the sheet's **Settings** tab. A homework with no date is never late.
+
+| Submitted | For submitting | For accuracy | Highest score |
+| --- | --- | --- | --- |
+| On time | 7 | up to 3 | 10 |
+| Late | 4 | up to 3 | 7 |
+
+The dashboard labels late work, and the next marking run ticks the late box in the sheet. The sheet applies the penalty.
+
 ## Videos
 
 Videos are graded by the teacher, and the bot forwards each one to the teacher on Telegram. The standard Telegram Bot API limits bot downloads to 20 MB, so larger videos are forwarded but not copied to storage.
@@ -59,7 +75,7 @@ Speaking videos appear in the dashboard under **To score**, with the video besid
 
 1. Pick a band for each of the four criteria. The reasons and the feedback sentences fill in, and can be edited.
 2. Choose which parts (1, 2, 3) the score counts for.
-3. Tick ready-made comments or write your own.
+3. Tick ready-made comments or write your own. They appear in the report, not in the message.
 4. Click **Create report**, then review and approve it like other work.
 
 The overall band is the average of the four, to the nearest half band, with .25 and .75 going up. **Edit scores** reopens a report; if it was already sent, approve and send it again.
@@ -78,6 +94,12 @@ The sentences and comments are in `dashboard/band_sentences.json`, a copy of the
 | Remove work | **Remove this assignment**, or click Lumi for **Remove all**. |
 
 The dashboard is a local page at `http://127.0.0.1:8765`. To start it without grading, run `uv run python dashboard/app.py`.
+
+## Limits
+
+- Built for IELTS: writing and speaking use the IELTS criteria.
+- Files over 20 MB are not stored. Videos that size are forwarded to the teacher; other files are refused.
+- Voice messages and audio files are not accepted.
 
 ## Components
 
@@ -149,7 +171,9 @@ Scores are recorded by Claude Code through the Google Sheets connector, so no ke
 2. Sign in to Claude Code with the same Claude account. `/mcp` lists the connectors.
 3. Put your sheet's name and ID under **Recording scores** in `.claude/skills/grade-submissions/SKILL.md`. The ID is the part of the sheet's address between `/d/` and `/edit`.
 
-The sheet needs two tabs:
+To start from a working copy, open the [sample sheet](https://docs.google.com/spreadsheets/d/1olcOLieGWNPRfmSJMzcjh62liBb8QKH43tWxi02eedU/edit?usp=sharing) and choose **File > Make a copy**. It has made-up students, the score formulas and the late penalty.
+
+The marking run needs these two tabs:
 
 | Tab | Holds |
 | --- | --- |

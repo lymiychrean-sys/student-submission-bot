@@ -238,6 +238,11 @@ async def receive_file(message, student, store, telegram, teacher_chat_id):
         store, telegram, chat_id,
         f"Got your {label}, thank you! Your teacher will take a look. Got more? Tap its type.",
     )
+    # A forwarded video already notifies the teacher.
+    if teacher_chat_id and not is_video:
+        await telegram.send(
+            teacher_chat_id, f"{student['name']} sent {label} ({sent:%d %b, %H:%M})."
+        )
 
 
 async def load_student(store, chat_id):

@@ -18,9 +18,12 @@ class FakeStore(dict):
 class FakeTelegram:
     def __init__(self):
         self.sent, self.copies, self.keyboards = [], [], []
+        self.to_teacher = []
 
     async def send(self, chat_id, text, buttons=(), keyboard=()):
         self.sent.append(text)
+        if chat_id == TEACHER:
+            self.to_teacher.append(text)
         self.keyboards += keyboard
 
     async def answer_callback(self, query_id):
@@ -185,6 +188,15 @@ def test_album_counts_as_one_submission(bot):
         send(media_group_id="a", photo=[{"file_id": "f", "file_unique_id": photo_id}])
     assert len(submissions(store)) == 2
     assert sum(text.startswith("Got your") for text in telegram.sent) == 1
+
+
+def test_teacher_is_told_once_about_new_work(bot):
+    send, tap, store, telegram = bot
+    register(send, tap)
+    for photo_id in ("one", "two"):
+        send(media_group_id="a", photo=[{"file_id": "f", "file_unique_id": photo_id}])
+    [notice] = telegram.to_teacher
+    assert notice.startswith("Sok Dara sent Reading (")
 
 
 def test_large_pdf_is_rejected(bot):
