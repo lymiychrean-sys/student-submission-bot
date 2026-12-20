@@ -71,11 +71,11 @@ def telegram_send(chat_id, pdf, filename, text):
     return None if reply["ok"] else reply["description"]
 
 
-def send_approved(folder, send=telegram_send):
+def send_approved(folder, send=telegram_send, skip=()):
     """Send every approved submission and return (sent, failed) counts."""
     sent = failed = 0
     for key, result in load(folder).items():
-        if result["status"] != "approved":
+        if result["status"] != "approved" or key in skip:
             continue
         pdf = (folder / f"{key}.pdf").read_bytes()
         error = send(result["chat_id"], pdf, result["filename"], result["feedback"])

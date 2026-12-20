@@ -1,19 +1,44 @@
-# Student Submission
+<p align="center"><img src="docs/lumi.png" alt="Lumi, a yellow star" width="120"></p>
 
-A Telegram bot for collecting and grading IELTS preparation homework. Students submit their work, Claude grades it, the teacher approves it, and the bot returns it.
+# Lumi, your AI teaching assistant
 
-**Status:** in development. Registration, submission and storage are deployed and working. Grading, review and sending run on the teacher's computer. Video results and Google Sheets logging are not built.
+**They send. Lumi marks. You approve.**
 
-## How it works
+No more marking IELTS answer sheets by hand. Students send homework on Telegram, AI marks reading, listening and writing, and you send it all back in one click. Speaking stays your call. Nothing goes out without your yes.
 
-1. A student registers with the bot by giving their name.
-2. The student picks a homework type, then uploads a PDF, photos or video. Each submission needs a new choice; photos sent together as one album count once.
-3. Files are stored in Cloudflare R2, tagged with name, homework type and date.
-4. The teacher runs a grading skill in Claude Code, which produces a marked PDF, score and feedback for each submission.
-5. The teacher reviews, edits and approves the results in a local dashboard.
-6. The bot sends approved work to students, and scores are recorded in Google Sheets.
+![The dashboard: the list of submissions, a marked PDF and its message](docs/review.png)
 
-Nothing reaches a student without the teacher's approval.
+_Screenshots use made-up students._
+
+## They send
+
+- Register once, with a name.
+- Tap the homework type, then send a PDF, photo or video.
+- Get the marked work back in the same chat.
+
+<img src="docs/student.png" alt="A student choosing a homework type and sending a file to Lumi in Telegram" width="520">
+
+## Lumi marks
+
+- Reading and listening, against your answer key.
+- Writing, against the official IELTS band descriptors.
+- Speaking is yours: score it beside the video, and the report writes itself.
+
+## You approve
+
+- Read, edit, approve. Send everything in one click.
+- Change a speaking score any time.
+- Delete one assignment, or clear the lot for a new term. A copy is kept.
+- Sent scores land in your Google Sheet on the next marking run.
+
+To start marking, double-click `start.command`.
+
+## What you need
+
+- A Claude subscription, which does the marking. No separate API bill.
+- Telegram, for you and your students.
+- A Cloudflare account. The first 10 GB of storage is free.
+- A computer to run the marking and review.
 
 ![How homework travels, and what the student and teacher do](docs/flow.png)
 
@@ -23,9 +48,35 @@ The teacher adds or removes types with the **Edit homework types** button (shown
 
 ## Videos
 
-Videos are graded by the teacher. The bot forwards each one to the teacher on Telegram, who replies with either a score and notes or a feedback PDF. The bot delivers the result to the student.
+Videos are graded by the teacher, and the bot forwards each one to the teacher on Telegram. The standard Telegram Bot API limits bot downloads to 20 MB, so larger videos are forwarded but not copied to storage.
 
-The standard Telegram Bot API limits bot downloads to 20 MB, so larger videos can be forwarded but not copied to storage.
+## Speaking
+
+![Speaking scoring: the video beside the marking sheet](docs/speaking.png)
+
+Speaking videos appear in the dashboard under **To score**, with the video beside the marking sheet.
+
+1. Pick a band for each of the four criteria. The reasons and the feedback sentences fill in, and can be edited.
+2. Choose which parts (1, 2, 3) the score counts for.
+3. Tick ready-made comments or write your own.
+4. Click **Create report**, then review and approve it like other work.
+
+The overall band is the average of the four, to the nearest half band, with .25 and .75 going up. **Edit scores** reopens a report; if it was already sent, approve and send it again.
+
+The sentences and comments are in `dashboard/band_sentences.json`, a copy of the teacher's marking sheet.
+
+## Dashboard
+
+| Feature | How it works |
+| --- | --- |
+| Tabs with badges | Red badges count work waiting on the teacher. Scroll sideways to reach **Sent**. |
+| Status colours | Sent work is green; other work is grey. |
+| Resize panels | Drag the inner edge of the list or the score panel. Double-click to reset. |
+| Hide the list | Click the arrow at the top of the list. |
+| Edit feedback | Change the message before approving. |
+| Remove work | **Remove this assignment**, or click Lumi for **Remove all**. |
+
+The dashboard is a local page at `http://127.0.0.1:8765`. To start it without grading, run `uv run python dashboard/app.py`.
 
 ## Components
 
@@ -89,6 +140,23 @@ uv run pywrangler secret put TEACHER_CHAT_ID
 
 Do this before students use the bot. Until then, videos are not forwarded and videos over 20 MB are refused.
 
+### 6. Connect Google Sheets
+
+Scores are recorded by Claude Code through the Google Sheets connector, so no key or `.env` entry is needed.
+
+1. In [claude.ai](https://claude.ai), open **Settings > Connectors** and connect **Google Sheets** and **Google Drive** with the Google account that can edit your sheet.
+2. Sign in to Claude Code with the same Claude account. `/mcp` lists the connectors.
+3. Put your sheet's name and ID under **Recording scores** in `.claude/skills/grade-submissions/SKILL.md`. The ID is the part of the sheet's address between `/d/` and `/edit`.
+
+The sheet needs two tabs:
+
+| Tab | Holds |
+| --- | --- |
+| `Homework` | One row per student and one column per assignment, with speaking as `Speaking part 1` to `3` |
+| `Weekly feedback` | Week, Homework, Student name, Skill, Score, Strength, To work on, Trainer's comment, Date marked |
+
+Sent scores are recorded on the next "grade new submissions". Claude asks first if a name or column is missing, or a score is already there.
+
 ## Everyday use
 
 | Task | How |
@@ -101,12 +169,29 @@ Do this before students use the bot. Until then, videos are not forwarded and vi
 
 ## Grading and sending
 
-1. In Claude Code, say "grade new submissions".
-2. Run `uv run python dashboard/app.py`. The dashboard opens in the browser.
+1. Double-click `start.command`. It opens the dashboard and asks Claude Code to
+   mark new submissions.
+2. When Claude finishes, return to the dashboard.
 3. Check each PDF, edit its feedback and click **Approve**.
 4. Click **Send all approved**. Sending cannot be undone.
+5. The next marking run records sent scores in the Google Sheet.
+
+To add an answer key from Telegram, tap **Add answer key**, choose the homework
+type and send the PDF.
 
 The dashboard reads `BOT_TOKEN` from `.env`. A failed send stays approved and shows the reason.
+
+## New term
+
+1. In Claude Code, say "grade new submissions". This fetches the last work and records sent scores.
+2. Send anything still waiting.
+3. Click Lumi, then **Remove all**.
+
+Removed work moves to `work/archive/` and is not fetched again; move it back to restore it. Students stay registered, and homework types, answer keys and the Google Sheet are unchanged.
+
+## Storage and costs
+
+Cloudflare R2 keeps every file until it is deleted, including work removed from the dashboard. The first 10 GB is free and there is no hard spending limit, so set a budget alert under **Manage Account > Billing > Billable Usage** in Cloudflare.
 
 ## Development
 

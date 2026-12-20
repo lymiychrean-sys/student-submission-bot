@@ -1,4 +1,4 @@
-"""Download submissions from R2 that are not in work/ yet.
+"""Download new submissions and the teacher's answer keys from R2.
 
 Uses the Cloudflare login from `uv run pywrangler login`.
 """
@@ -28,26 +28,48 @@ def request(token, url):
         return response.read()
 
 
-def main():
-    """Save each new submission under work/submissions/<student>/<type>/."""
-    token = login_token()
-    account = json.loads(request(token, f"{API}/accounts"))["result"][0]["id"]
-    objects = f"{API}/accounts/{account}/r2/buckets/{BUCKET}/objects"
-    params = {"prefix": "submissions/"}
+def list_keys(token, objects, prefix):
+    """Yield the name of every stored object that starts with the prefix."""
+    params = {"prefix": prefix}
     while True:
         query = urllib.parse.urlencode(params)
         page = json.loads(request(token, f"{objects}?{query}"))
-        for item in page["result"]:
-            _, homework, student, name = item["key"].split("/")
-            path = ROOT / "work" / "submissions" / student / homework / name
-            if not path.exists():
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(request(token, f"{objects}/{urllib.parse.quote(item['key'])}"))
-                print(path.relative_to(ROOT))
+        yield from (item["key"] for item in page["result"])
         info = page.get("result_info") or {}
         if not info.get("is_truncated"):
             return
         params["cursor"] = info["cursor"]
+
+
+def save(token, objects, key, path):
+    """Download one object, and report it if the local file changed."""
+    data = request(token, f"{objects}/{urllib.parse.quote(key)}")
+    if not path.exists() or path.read_bytes() != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        print(path.relative_to(ROOT))
+
+
+def archived():
+    """Files the teacher removed in the dashboard; they are not downloaded again."""
+    files = (ROOT / "work" / "archive").glob("*/submissions/*/*/*")
+    return {file.parts[-3:] for file in files}
+
+
+def main():
+    """Save new submissions under work/ and current answer keys in answer-keys/."""
+    token = login_token()
+    account = json.loads(request(token, f"{API}/accounts"))["result"][0]["id"]
+    objects = f"{API}/accounts/{account}/r2/buckets/{BUCKET}/objects"
+    removed = archived()
+    for key in list_keys(token, objects, "submissions/"):
+        _, homework, student, name = key.split("/")
+        path = ROOT / "work" / "submissions" / student / homework / name
+        if not path.exists() and (student, homework, name) not in removed:
+            save(token, objects, key, path)
+    # A key may be replaced, so each one is compared again.
+    for key in list_keys(token, objects, "keys/"):
+        save(token, objects, key, ROOT / "answer-keys" / key.removeprefix("keys/"))
 
 
 if __name__ == "__main__":

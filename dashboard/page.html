@@ -4,88 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS Club review</title>
+<link rel="icon" type="image/png" href="/tab.png">
 <style>
-  :root { --line: #e6e8ec; --muted: #6b7280; --accent: #2563eb; --page: #f6f7f9;
-          --pending: #92600a; --pending-bg: #fef3c7; --approved: #1d4ed8; --approved-bg: #dbeafe;
-          --sent: #166534; --sent-bg: #dcfce7; --failed: #b91c1c; --failed-bg: #fee2e2; }
+  :root { --ink: #111; --muted: #767676; --line: #e4e4e4; --wash: #f5f5f5; --green: #1d7a45;
+          --green-wash: #eef7f1; --red: #b3261e;
+          --accent: #242a4e;
+          --list: clamp(300px, var(--list-width, 300px), max(300px, 34vw));
+          --side: clamp(340px, var(--side-width, 340px), max(340px, 42vw)); }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #111827; background: var(--page);
-         height: 100vh; display: grid; grid-template-rows: auto 1fr; }
-  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #fff;
-           border-bottom: 1px solid var(--line); }
-  h1 { font-size: 17px; margin: 0; }
-  #summary { display: flex; gap: 8px; margin-right: auto; color: var(--muted); }
-  main { display: grid; grid-template-columns: 300px 1fr 340px; gap: 12px; padding: 12px;
-         min-height: 0; }
-  nav, aside, iframe { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-  nav { overflow-y: auto; padding: 8px; }
-  nav button { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-               width: 100%; text-align: left; margin-bottom: 6px; padding: 10px 12px;
-               border-left: 4px solid var(--tone); }
-  nav button.sent { background: var(--sent-bg); }
-  nav button[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
-  small { display: block; color: var(--muted); font-size: 13px; }
-  .badge { font-size: 12px; font-weight: 600; white-space: nowrap; padding: 2px 10px;
-           border-radius: 99px; color: var(--tone); background: var(--tone-bg); }
-  nav .sent .badge { background: #fff; }
-  .pending { --tone: var(--pending); --tone-bg: var(--pending-bg); }
-  .approved { --tone: var(--approved); --tone-bg: var(--approved-bg); }
-  .sent { --tone: var(--sent); --tone-bg: var(--sent-bg); }
-  .failed { --tone: var(--failed); --tone-bg: var(--failed-bg); }
-  iframe { width: 100%; height: 100%; min-height: 0; }
-  aside { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-  aside[hidden] { display: none; }
-  #status { align-self: flex-start; }
-  label { font-weight: 600; font-size: 13px; }
-  textarea { flex: 1; font: inherit; padding: 12px; border: 1px solid var(--line);
-             border-radius: 8px; resize: none; }
-  textarea:read-only { background: var(--page); color: #374151; }
-  button { font: inherit; color: inherit; padding: 8px 14px; border: 1px solid var(--line);
-           border-radius: 8px; background: #fff; cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button:disabled { opacity: .45; cursor: default; }
-  #approve.sent { opacity: 1; background: var(--sent-bg); border-color: var(--sent-bg);
-                  color: var(--sent); font-weight: 600; }
-  #error { color: var(--failed); }
+  body { margin: 0; height: 100vh; overflow: hidden; color: var(--ink); background: #fff;
+         font: 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+         display: grid; grid-template-columns: var(--list) 1fr var(--side); }
+  h1, h2 { margin: 0; font-weight: 500; }
+  h1 { font-size: 18px; }
+  h2 { font-size: 18px; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .muted { color: var(--muted); }
+  #details h3 { margin: 0 0 6px; font-size: 14px; font-weight: 500; }
+  #details div { display: flex; justify-content: space-between; padding: 4px 0;
+                 border-top: 1px solid var(--line); font-size: 13px; }
+
+  .queue { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .top { display: flex; gap: 10px; align-items: center; padding: 16px 14px 10px 20px; }
+  #tabs { display: flex; gap: 24px; flex: none; overflow-x: auto; scrollbar-width: none; padding: 8px 28px 0 20px;
+          border-bottom: 1px solid var(--line); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  #tabs button { position: relative; flex: none; padding: 4px 0 9px; white-space: nowrap; color: var(--muted); font-size: 12px;
+                 border-bottom: 2px solid transparent; }
+  #tabs button:hover { color: var(--ink); }
+  #tabs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  #tabs small { position: absolute; top: -6px; left: calc(100% - 6px); min-width: 16px; padding: 0 4px;
+                border-radius: 8px; font-size: 10px; line-height: 16px; text-align: center;
+                background: #e4e4e4; color: #555; }
+  #tabs small.due { background: #d9564d; color: #fff; }
+  #list { flex: 1; overflow-y: auto; padding: 8px 10px; }
+  #list button { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                 width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 4px;
+                 border: 1px solid transparent; border-radius: 8px; background: var(--wash); }
+  #list button:hover { background: #ededed; }
+  #list button.sent { background: var(--green-wash); }
+  #list button[aria-current="true"] { border-color: var(--accent); }
+  #list small { display: block; color: var(--muted); font-size: 12.5px; }
+  .state { font-size: 12px; white-space: nowrap; color: var(--muted); }
+  .state.pending, .state.approved { color: var(--ink); }
+  .state.sent { color: var(--green); }
+  .state.failed { color: var(--red); }
+  .foot { padding: 14px 16px; border-top: 1px solid var(--line); }
+  .wide { width: 100%; padding: 10px; border: 1px solid var(--accent); border-radius: 3px; }
+  .primary { background: var(--accent); color: #fff; }
+  .wide:disabled { border-color: var(--line); background: #fff; color: var(--muted); }
+  #notice { margin: 8px 0 0; }
+  #notice:empty { display: none; }
+
+  main { min-width: 0; min-height: 0; display: grid; background: var(--wash); }
+  iframe { width: 100%; height: 100%; min-height: 0; border: 0; }
+  #empty { place-self: center; text-align: center; }
+
+  aside { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 16px; min-height: 0;
+          border-left: 1px solid var(--line); }
+  aside[hidden], iframe[hidden], #empty[hidden] { display: none; }
+  #score { font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  #outof { font-size: 18px; }
+  .rule { border-top: 1px solid var(--line); padding-top: 14px; display: flex;
+          justify-content: space-between; }
+  textarea { flex: 1; min-height: 80px; resize: none; font: inherit; color: inherit; padding: 0;
+             border: 0; outline: 0; }
+  textarea:read-only { color: var(--muted); }
+  #approve.sent { border-color: var(--green); color: var(--green); background: var(--green-wash); }
+  #error { color: var(--red); margin: 0; }
   #error:empty { display: none; }
-  #score { font-size: 32px; font-weight: 700; line-height: 1; }
+  video { width: 100%; height: 100%; min-height: 0; background: #000; }
+  body.scoring { grid-template-columns: var(--list) 1fr; }
+  body.scoring main { background: #fff; display: flex; flex-direction: column; min-height: 0; }
+  #scoring { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 1fr) 2.4fr;
+             grid-template-rows: minmax(0, 1fr); }
+  #videos { overflow-y: auto; padding: 20px; background: var(--wash); border-right: 1px solid var(--line); }
+  .grade { overflow-y: auto; min-width: 0; padding: 20px 24px 28px; }
+  #scoring header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 14px; }
+  #total { font-size: 34px; font-weight: 300; line-height: 1; }
+  #videos video { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 40px);
+                  margin: 0 auto 14px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #f0c6d4; padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #f8e3e9; font-weight: 500; }
+  th:nth-child(1) { width: 17%; } th:nth-child(2) { width: 68px; } th:nth-child(3) { width: 34%; }
+  tbody tr:nth-child(1) td:first-child { background: #e6f2fb; }
+  tbody tr:nth-child(2) td:first-child { background: #eaf5e9; }
+  tbody tr:nth-child(3) td:first-child { background: #fdf3e1; }
+  tbody tr:nth-child(4) td:first-child { background: #f0e4f5; }
+  td:nth-child(2) { background: #d3ddf5; }
+  td select { font: inherit; font-weight: 600; width: 100%; border: 0; background: transparent; }
+  td ul { height: 152px; overflow-y: auto; margin: 0; padding-left: 16px; color: #444; font-size: 13px; }
+  td textarea { display: block; width: 100%; height: 152px; flex: none; }
+  h3.group { margin: 18px 0 8px; font-size: 14px; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; border: 1px solid var(--line); border-radius: 20px; padding: 6px 13px; cursor: pointer; }
+  .chips label:has(:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  #picker { border: 1px solid var(--line); border-radius: 4px; }
+  #picker summary { cursor: pointer; padding: 9px 12px; }
+  #comments { max-height: 230px; overflow-y: auto; border-top: 1px solid var(--line); }
+  #comments label { display: flex; gap: 9px; padding: 6px 12px; cursor: pointer; }
+  #comments label:hover { background: var(--wash); }
+  input { accent-color: var(--accent); }
+  #own { width: 100%; margin-top: 10px; font: inherit; padding: 9px 12px; border: 1px solid var(--line);
+         border-radius: 4px; }
+  #report { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  #report textarea { min-height: 220px; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+  aside { overflow-y: auto; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .actions .wide { margin: 0; }
+  #problem { color: var(--red); margin: 8px 0 0; }
+  #problem:empty { display: none; }
+  @media (max-width: 1200px) {
+    #scoring { grid-template-columns: 200px 1fr; }
+    #videos { padding: 12px; }
+    .grade { padding: 14px 14px 20px; }
+    th, td { padding: 8px; overflow-wrap: anywhere; }
+    th:nth-child(1) { width: 21%; } th:nth-child(2) { width: 56px; }
+    td textarea, td ul { height: 230px; font-size: 13px; }
+  }
+  #tuck { margin-left: auto; width: 26px; height: 26px; border-radius: 6px; font-size: 18px; line-height: 1;
+          color: var(--muted); }
+  #tuck:hover { background: var(--wash); color: var(--ink); }
+  #more { position: relative; }
+  #more summary { display: block; height: 46px; list-style: none; cursor: pointer; }
+  #more summary::-webkit-details-marker { display: none; }
+  #clear { position: absolute; left: 52px; top: 6px; z-index: 1; white-space: nowrap; padding: 8px 14px;
+           background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--red);
+           box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
+  #clear:disabled { color: var(--muted); }
+  body.tucked { grid-template-columns: 44px 1fr 340px; }
+  body.tucked.scoring { grid-template-columns: 44px 1fr; }
+  body.tucked .top { justify-content: center; padding: 16px 0; }
+  body.tucked :is(.top h1, #more, #tabs, #list, .foot) { display: none; }
+  .quiet { display: block; margin: 12px auto 0; font-size: 12px; color: var(--muted); }
+  .quiet:hover:not(:disabled) { color: var(--red); text-decoration: underline; }
+  .quiet:disabled { visibility: hidden; }
+  .grip { position: fixed; top: 0; bottom: 0; width: 9px; z-index: 2; cursor: col-resize; touch-action: none; }
+  .grip:hover, .grip.held { background: linear-gradient(to right, transparent 3px, var(--accent) 3px 6px, transparent 6px); }
+  #grip-list { left: calc(var(--list) - 5px); }
+  #grip-side { right: calc(var(--side) - 5px); }
+  body.tucked #grip-list, body.scoring #grip-side, aside[hidden] ~ #grip-side { display: none; }
+  body.resizing { cursor: col-resize; user-select: none; }
+  body.resizing :is(iframe, video) { pointer-events: none; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1>IELTS Club review</h1>
-  <span id="summary"></span>
-  <button id="send" class="primary"></button>
-</header>
+<nav class="queue">
+  <div class="top">
+    <details id="more">
+      <summary aria-label="Lumi menu"><img src="/lumi.png" alt="" width="46" height="46"></summary>
+      <button id="clear" type="button">Remove all</button>
+    </details>
+    <h1>IELTS Club</h1>
+    <button id="tuck" type="button"></button>
+  </div>
+  <div id="tabs"></div>
+  <div id="list"></div>
+  <div class="foot">
+    <button id="send" class="wide primary"></button>
+    <p id="notice" class="muted" role="status"></p>
+  </div>
+</nav>
 <main>
-  <nav id="list"></nav>
-  <iframe id="preview" title="Marked PDF"></iframe>
-  <aside id="detail" hidden>
-    <span id="status"></span>
-    <div><strong id="name"></strong><small id="homework"></small></div>
-    <div id="score"></div>
-    <label for="feedback">Feedback the student receives</label>
-    <textarea id="feedback"></textarea>
-    <div id="error"></div>
-    <button id="approve" class="primary"></button>
-  </aside>
+  <iframe id="preview" title="Marked PDF" hidden></iframe>
+  <form id="scoring" hidden>
+    <div id="videos"></div>
+    <div class="grade">
+    <header><div><h2 id="who"></h2><div id="when" class="muted"></div></div>
+      <div><span class="muted">Overall band</span> <span id="total">-</span></div></header>
+    <table>
+      <thead><tr><th>Criterion</th><th>Band</th><th>Why this band (check it fits)</th><th>Feedback for the student</th></tr></thead>
+      <tbody id="criteria"></tbody>
+    </table>
+    <h3 class="group">Counts for</h3>
+    <div id="parts" class="chips"></div>
+    <h3 class="group">Teacher's comment</h3>
+    <details id="picker"><summary id="chosen"></summary><div id="comments"></div></details>
+    <input id="own" type="text" placeholder="Add your own" aria-label="Your own comment">
+    <p id="resend" class="muted"></p>
+    <div class="actions">
+      <button id="cancel" type="button" class="wide">Cancel</button>
+      <button id="write" class="wide primary">Create report</button>
+    </div>
+    <p id="problem" role="alert"></p>
+    <button type="button" class="quiet remove">Remove this assignment</button>
+    </div>
+  </form>
+  <div id="empty" class="muted"><img src="/lumi.png" alt="" width="72" height="72"><h2>Nothing marked yet</h2>Say "grade new submissions" in Claude Code.</div>
 </main>
+<aside id="detail" hidden>
+  <div><h2 id="name"></h2><div id="homework" class="muted"></div></div>
+  <div id="report">
+  <div><span id="score"></span> <span id="outof" class="muted"></span></div>
+  <section id="details"></section>
+  <label class="rule" for="feedback">Message <span id="saved" class="muted"></span></label>
+  <textarea id="feedback"></textarea>
+  <p id="error"></p>
+  <button id="approve" class="wide"></button>
+  <button id="edit" class="wide">Edit scores</button>
+  <button type="button" class="quiet remove">Remove this assignment</button>
+  </div>
+</aside>
+<div id="grip-list" class="grip" title="Drag to resize. Double-click to reset."></div>
+<div id="grip-side" class="grip" title="Drag to resize. Double-click to reset."></div>
 <script>
 const $ = (id) => document.getElementById(id);
-const LABELS = { pending: "To review", approved: "Approved", sent: "Sent", failed: "Failed" };
-let results = [], current = null;
+const LABELS = { score: "To score", pending: "To review", approved: "Approved", sent: "Sent", failed: "Failed" };
+const TABS = { all: "All", score: "To score", pending: "To review", approved: "Approved", sent: "Sent" };
+let results = [], current = null, editing = null, tab = "all";
 
 const state = (r) => (r.error ? "failed" : r.status);
 
 // Work still needing attention comes first, sent work last.
-const ORDER = { failed: 0, pending: 1, approved: 2, sent: 3 };
+const ORDER = { failed: 0, score: 1, pending: 2, approved: 3, sent: 4 };
 const sorted = () => [...results].sort((a, b) => ORDER[state(a)] - ORDER[state(b)]);
 
-function badge(kind, text) {
-  const element = document.createElement("span");
-  element.className = `badge ${kind}`;
-  element.textContent = text;
-  return element;
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
 }
 
 let queue = Promise.resolve();
@@ -108,56 +251,208 @@ async function refresh() {
   render();
 }
 
+function row(r) {
+  const item = document.createElement("button");
+  const text = element("span", "", r.student);
+  text.append(element("small", "", r.status === "score" ? r.homework : `${r.homework} · ${r.score}/${r.out_of}`));
+  item.className = state(r);
+  item.append(text, element("span", `state ${state(r)}`, (r.status === "sent" ? "✓ " : "") + LABELS[state(r)]));
+  item.setAttribute("aria-current", r.id === current);
+  item.onclick = () => select(r.id);
+  return item;
+}
+
+// Writing only: the four criterion bands.
+function showBands(r) {
+  $("details").hidden = !r.bands;
+  if (!r.bands) return;
+  $("details").replaceChildren(element("h3", "", "Criteria"), ...Object.entries(r.bands).map(([name, value]) => {
+    const line = element("div", "", "");
+    line.append(element("span", "muted", name), element("span", "", value));
+    return line;
+  }));
+}
+
 function render() {
   const count = (status) => results.filter((r) => r.status === status).length;
-  $("summary").replaceChildren(...(results.length
-    ? ["pending", "approved", "sent"].map((s) => badge(s, `${count(s)} ${LABELS[s].toLowerCase()}`))
-    : ["Nothing marked yet"]));
+  $("tabs").replaceChildren(...Object.entries(TABS).map(([key, label]) => {
+    const number = key === "all" ? results.length : count(key);
+    const button = element("button", "", label);
+    // A red badge marks work still waiting on the teacher.
+    const due = ["score", "pending", "approved"].includes(key);
+    if (number) button.append(element("small", due ? "due" : "", number));
+    button.setAttribute("aria-pressed", key === tab);
+    button.onclick = () => { tab = key; render(); };
+    return button;
+  }));
+  $("list").replaceChildren(...sorted().filter((r) => tab === "all" || r.status === tab).map(row));
   $("send").textContent = `Send all approved (${count("approved")})`;
   $("send").disabled = !count("approved");
-
-  $("list").replaceChildren(...sorted().map((r) => {
-    const item = document.createElement("button");
-    const text = document.createElement("span");
-    const detail = document.createElement("small");
-    text.textContent = r.student;
-    detail.textContent = `${r.homework} · ${r.score}/${r.out_of}`;
-    text.append(detail);
-    item.className = state(r);
-    item.append(text, badge(state(r), (r.status === "sent" ? "✓ " : "") + LABELS[state(r)]));
-    item.setAttribute("aria-current", r.id === current);
-    item.onclick = () => select(r.id);
-    return item;
-  }));
+  $("clear").disabled = !results.length;
 
   const r = results.find((r) => r.id === current);
-  $("detail").hidden = !r;
+  const scoring = !!r && (r.status === "score" || editing === r.id);
+  document.body.classList.toggle("scoring", scoring);
+  $("detail").hidden = !r || scoring;
+  $("preview").hidden = !r || scoring;
+  $("scoring").hidden = !scoring;
+  $("empty").hidden = !!r;
   if (!r) return;
   $("name").textContent = r.student;
   $("homework").textContent = `${r.homework} · ${r.id.split("/").pop()}`;
-  $("score").textContent = `${r.score} / ${r.out_of}`;
+  if (scoring) return;
+  $("edit").hidden = !r.parts;
+  $("score").textContent = r.score;
+  $("outof").textContent = r.out_of === 9 ? "/ 9 band" : `/ ${r.out_of}`;
+  showBands(r);
   $("error").textContent = r.error ? `Not sent: ${r.error}` : "";
   $("feedback").readOnly = r.status !== "pending";
-  $("status").className = `badge ${state(r)}`;
-  $("status").textContent = LABELS[state(r)];
-  $("approve").className = r.status === "sent" ? "sent" : "primary";
+  $("approve").className = `wide ${{ pending: "primary", approved: "", sent: "sent" }[r.status]}`;
   $("approve").textContent = { pending: "Approve", approved: "Undo approval", sent: "✓ Sent to student" }[r.status];
   $("approve").disabled = r.status === "sent";
 }
 
+// The scoring form, empty for new work or filled from the saved report.
+function openScoring(r) {
+  $("scoring").reset();
+  $("problem").textContent = "";
+  for (const name of CRITERIA) {
+    $("scoring").elements[name].value = r.bands?.[name] ?? "";
+    showBand(name);
+    if (r.sentences) rows[name].feedback.value = r.sentences[name];
+  }
+  for (const box of $("parts").querySelectorAll("input")) box.checked = !!r.parts?.includes(Number(box.value));
+  for (const box of $("comments").querySelectorAll("input")) box.checked = !!r.comments?.includes(box.value);
+  $("own").value = r.own ?? "";
+  $("picker").open = false;
+  showChosen();
+  showTotal();
+  $("who").textContent = r.student;
+  $("when").textContent = `${r.homework} · ${r.id.split("/").pop()}`;
+  $("cancel").hidden = r.status === "score";
+  $("write").textContent = r.status === "score" ? "Create report" : "Save new scores";
+  $("resend").textContent = r.status === "sent"
+    ? "The student already has the old report. After saving, approve and send again." : "";
+  $("videos").replaceChildren(...r.videos.map((stored, number) => {
+    if (!stored) return element("p", "muted", "This video is over 20 MB. Watch it in Telegram.");
+    const video = document.createElement("video");
+    video.controls = true;
+    video.src = `/video/${encodeURI(r.id)}/${number}`;
+    return video;
+  }));
+}
+
 function select(id) {
   current = id;
+  editing = null;
   const r = results.find((r) => r.id === id);
-  $("feedback").value = r.feedback;
-  $("preview").src = "/pdf/" + encodeURI(id);
+  $("saved").textContent = "";
+  $("videos").replaceChildren();
+  if (r.status === "score") openScoring(r);
+  else {
+    $("feedback").value = r.feedback;
+    $("preview").src = "/pdf/" + encodeURI(id) + "#toolbar=0&view=FitH";
+  }
   render();
 }
+
+$("edit").onclick = () => {
+  editing = current;
+  openScoring(results.find((r) => r.id === current));
+  render();
+};
+
+$("cancel").onclick = () => select(current);
+
+const CRITERIA = ["Fluency & coherence", "Lexical resource",
+                  "Grammatical range & accuracy", "Pronunciation"];
+let sentences;
+const bandOf = (name) => $("scoring").elements[name].value;
+const rows = {};
+
+// Show the points to check and the student's sentence for the chosen band.
+function showBand(name) {
+  const entry = sentences.criteria[name][bandOf(name)];
+  const { why, feedback } = rows[name];
+  why.replaceChildren(...(entry?.why ?? []).map((point) => element("li", "", point)));
+  feedback.value = entry?.feedback ?? "";
+}
+
+// The average of the four bands, to the nearest half band.
+function showTotal() {
+  const bands = CRITERIA.map(bandOf);
+  const total = bands.reduce((sum, band) => sum + Number(band), 0) / 4;
+  $("total").textContent = bands.includes("") ? "-" : (Math.round(total * 2) / 2).toFixed(1);
+}
+
+function chip(text, value) {
+  const label = element("label", "", text);
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.value = value;
+  label.prepend(box);
+  return label;
+}
+
+function buildScoring() {
+  $("criteria").replaceChildren(...CRITERIA.map((name) => {
+    const choice = document.createElement("select");
+    choice.name = name;
+    choice.required = true;
+    choice.ariaLabel = `${name} band`;
+    choice.append(new Option("-", ""), ...[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((n) => new Option(n, n)));
+    choice.onchange = () => { showBand(name); showTotal(); };
+    const why = document.createElement("ul");
+    const feedback = document.createElement("textarea");
+    feedback.ariaLabel = `${name} feedback`;
+    feedback.required = true;
+    rows[name] = { why, feedback };
+    const line = document.createElement("tr");
+    line.append(...[name, choice, why, feedback].map((content) => {
+      const cell = document.createElement("td");
+      cell.append(content);
+      return cell;
+    }));
+    return line;
+  }));
+  $("parts").replaceChildren(...[1, 2, 3].map((part) => chip(`Part ${part}`, part)));
+  $("comments").replaceChildren(...sentences.comments.map((text) => chip(text, text)));
+}
+
+const ticked = (id) => [...$(id).querySelectorAll(":checked")].map((box) => box.value);
+
+// The closed dropdown shows what has been picked.
+function showChosen() {
+  $("chosen").textContent = ticked("comments").join(" ") || "Choose comments";
+}
+
+$("comments").onchange = showChosen;
+
+$("scoring").onsubmit = async (event) => {
+  event.preventDefault();
+  const id = current;
+  const parts = ticked("parts").map(Number);
+  if (!parts.length) return ($("problem").textContent = "Tick at least one part under Counts for.");
+  const bands = Object.fromEntries(CRITERIA.map((name) => [name, Number(bandOf(name))]));
+  const feedback = Object.fromEntries(CRITERIA.map((name) => [name, rows[name].feedback.value]));
+  const data = { id, bands, parts, sentences: feedback, comments: ticked("comments"), own: $("own").value.trim() };
+  $("write").disabled = true;
+  try {
+    await post("/score", data);
+    await refresh();
+    select(id);
+  } catch {
+    $("problem").textContent = "Could not save the report. Try again.";
+  }
+  $("write").disabled = false;
+};
 
 // Keep edits made before approval.
 $("feedback").onchange = async () => {
   const r = results.find((r) => r.id === current);
   r.feedback = $("feedback").value;
   await post("/review", { id: r.id, feedback: r.feedback, approved: false });
+  $("saved").textContent = "Saved";
 };
 
 $("approve").onclick = async () => {
@@ -170,10 +465,103 @@ $("send").onclick = async () => {
   $("send").disabled = true;
   const { sent, failed } = await post("/send", {});
   await refresh();
-  $("summary").append(`Just sent ${sent}` + (failed ? `, ${failed} failed` : ""));
+  $("notice").textContent = `Just sent ${sent}` + (failed ? `, ${failed} failed` : "");
 };
 
-refresh().then(() => results.length && select(sorted()[0].id));
+// A plain mouse wheel also scrolls the tabs sideways.
+$("tabs").onwheel = (event) => {
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  event.preventDefault();
+  $("tabs").scrollLeft += event.deltaY;
+};
+
+// Drag a divider to widen a panel; the width is remembered.
+function resizable(name, panel, widthAt) {
+  const grip = $(`grip-${name}`);
+  const set = (value) => document.documentElement.style.setProperty(`--${name}-width`, value);
+  set(localStorage.getItem(`${name}-width`));
+  grip.onpointerdown = (event) => {
+    grip.setPointerCapture(event.pointerId);
+    grip.classList.add("held");
+    document.body.classList.add("resizing");
+  };
+  grip.onpointermove = (event) => {
+    if (grip.hasPointerCapture(event.pointerId)) set(`${widthAt(event.clientX)}px`);
+  };
+  grip.onlostpointercapture = () => {
+    grip.classList.remove("held");
+    document.body.classList.remove("resizing");
+    // Keep the width shown, which the limits may have cut short.
+    const width = `${panel.getBoundingClientRect().width}px`;
+    set(width);
+    localStorage.setItem(`${name}-width`, width);
+  };
+  grip.ondblclick = () => {
+    localStorage.removeItem(`${name}-width`);
+    set(null);
+  };
+}
+
+resizable("list", document.querySelector(".queue"), (x) => x);
+resizable("side", $("detail"), (x) => window.innerWidth - x);
+
+// Tuck the homework list away, and remember the choice.
+function tuck(tucked) {
+  document.body.classList.toggle("tucked", tucked);
+  $("tuck").textContent = tucked ? "›" : "‹";
+  $("tuck").ariaLabel = $("tuck").title = tucked ? "Show the homework list" : "Hide the homework list";
+  localStorage.setItem("tucked", tucked ? "yes" : "");
+}
+
+$("tuck").onclick = () => tuck(!document.body.classList.contains("tucked"));
+tuck(localStorage.getItem("tucked") === "yes");
+
+// What would be lost track of by removing these.
+function warning(list) {
+  const unsent = list.filter((r) => r.status !== "sent").length;
+  const unrecorded = list.filter((r) => r.status === "sent" && !r.logged).length;
+  return (unsent ? `\n\nNot sent to the student yet: ${unsent}` : "")
+    + (unrecorded ? `\nScore not in your Google Sheet yet: ${unrecorded}` : "");
+}
+
+async function remove(question, data) {
+  if (!confirm(question + "\n\nA copy is kept in work/archive.")) return;
+  try {
+    await post("/remove", data);
+    current = editing = null;
+    $("preview").removeAttribute("src");
+    $("videos").replaceChildren();
+    $("notice").textContent = "";
+  } catch {
+    $("notice").textContent = "Could not remove. Try again.";
+  }
+  await refresh();
+  if (!current && results.length) select(sorted()[0].id);
+}
+
+for (const button of document.querySelectorAll(".remove")) {
+  button.onclick = () => {
+    const r = results.find((r) => r.id === current);
+    remove(`Remove ${r.student}'s ${r.homework}?${warning([r])}`, { id: r.id });
+  };
+}
+
+// The menu closes on a click anywhere else, or once its button is used.
+document.addEventListener("click", (event) => {
+  if (!$("more").contains(event.target) || event.target === $("clear")) $("more").open = false;
+});
+
+$("clear").onclick = () => remove(
+  `Remove all assignments, including any not marked yet?${warning(results)}`, { all: true });
+
+// New marks appear when you come back to the page.
+window.onfocus = () => refresh();
+(async () => {
+  sentences = await (await fetch("/sentences")).json();
+  buildScoring();
+  await refresh();
+  if (results.length) select(sorted()[0].id);
+})();
 </script>
 </body>
 </html>

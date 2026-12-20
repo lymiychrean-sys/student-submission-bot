@@ -1,0 +1,335 @@
+{
+ "criteria": {
+  "Fluency & coherence": {
+   "9": {
+    "why": [
+     "speak fluently with only very rare repetition or self-correction",
+     "hesitate only to think about content, not to find words or grammar",
+     "develop topics fully, coherently and at appropriate length"
+    ],
+    "feedback": "You speak fluently and naturally, and your ideas are fully developed and easy to follow. Excellent – keep it up."
+   },
+   "8": {
+    "why": [
+     "are fluent with very rare repetition or self-correction",
+     "occasionally hesitate to find words, but mostly to think about content",
+     "develop topics coherently and relevantly"
+    ],
+    "feedback": "You speak fluently and your answers are coherent and relevant. You occasionally pause to find a word – keep widening your vocabulary so these pauses disappear."
+   },
+   "7": {
+    "why": [
+     "speak at length without noticeable effort",
+     "show some hesitation, repetition or self-correction (often mid-sentence), but coherence isn't affected",
+     "use discourse markers and connectives flexibly"
+    ],
+    "feedback": "You can speak at length without effort and link your ideas well. Some mid-sentence pauses and self-corrections show you are searching for language – practise so these happen less often."
+   },
+   "6": {
+    "why": [
+     "keep going and are willing to speak at length",
+     "sometimes lose coherence because of hesitation, repetition or self-correction",
+     "use a range of linking words, but not always appropriately"
+    ],
+    "feedback": "You are willing to give long answers, which is great. Sometimes hesitation or repetition makes your ideas hard to follow – organise your answer simply and choose linking words carefully."
+   },
+   "5": {
+    "why": [
+     "usually keep going, but rely on repetition, self-correction or slow speech",
+     "pause mid-sentence to search for fairly basic words and grammar",
+     "overuse certain connectives",
+     "are fluent with simple language but disfluent with complex language"
+    ],
+    "feedback": "You can keep talking, but you often slow down, repeat or correct yourself while searching for basic words. Use a wider variety of linking words and practise speaking at length on familiar topics."
+   },
+   "4": {
+    "why": [
+     "can't keep going without noticeable pauses",
+     "speak slowly, with frequent repetition and self-correction",
+     "link simple sentences with the same connectives again and again",
+     "have some breakdowns in coherence"
+    ],
+    "feedback": "Your answers have frequent pauses and repetition, which makes them hard to follow at times. Practise extending each answer with a reason and an example, using a wider set of linking words."
+   },
+   "3": {
+    "why": [
+     "pause frequently, sometimes for a long time, to search for words",
+     "rarely link sentences or go beyond simple answers",
+     "often can't get the basic message across"
+    ],
+    "feedback": "Long pauses make it hard for you to get your message across. Practise answering simple questions in full sentences and joining two ideas with 'and', 'but' or 'because'."
+   },
+   "2": {
+    "why": [
+     "pause at length before nearly every word",
+     "communicate almost nothing (only isolated words recognisable)"
+    ],
+    "feedback": "You pause before almost every word. Start by practising short, complete answers about yourself."
+   },
+   "1": {
+    "why": [
+     "show essentially no fluency",
+     "produce totally incoherent speech"
+    ],
+    "feedback": "It was not possible to follow your speech. Focus first on building basic everyday phrases."
+   },
+   "0": {
+    "why": [
+     "did not attend, or",
+     "did not complete the test"
+    ],
+    "feedback": "No score – the test was not attended or not completed."
+   }
+  },
+  "Lexical resource": {
+   "9": {
+    "why": [
+     "use vocabulary with total flexibility and precision in every context",
+     "sustain accurate, idiomatic language"
+    ],
+    "feedback": "Your vocabulary is precise, flexible and natural in every context. Excellent."
+   },
+   "8": {
+    "why": [
+     "have a wide vocabulary, used readily and flexibly on all topics",
+     "use less common and idiomatic items skilfully (only occasional word-choice or collocation slips)",
+     "paraphrase effectively"
+    ],
+    "feedback": "You have a wide, flexible vocabulary and use idiomatic language well. Watch out for the occasional word combination that doesn't sound quite natural."
+   },
+   "7": {
+    "why": [
+     "use vocabulary flexibly across a variety of topics",
+     "use some less common and idiomatic items, with some inappropriacies",
+     "show awareness of style and collocation",
+     "paraphrase effectively"
+    ],
+    "feedback": "You use vocabulary flexibly and paraphrase well, and you're starting to use less common and idiomatic expressions. Keep checking that your word combinations sound natural."
+   },
+   "6": {
+    "why": [
+     "have enough vocabulary to discuss topics at length",
+     "sometimes choose inappropriate words, but meaning stays clear",
+     "generally paraphrase successfully"
+    ],
+    "feedback": "You have enough vocabulary to talk at length and your meaning is clear. Learn topic vocabulary and common collocations so your word choice becomes more precise."
+   },
+   "5": {
+    "why": [
+     "can talk about familiar and unfamiliar topics, but with limited flexibility",
+     "attempt paraphrase, but not always successfully"
+    ],
+    "feedback": "You can talk about a range of topics, but your vocabulary isn't very flexible yet. Practise paraphrasing – saying the same idea in different words – when you don't know a word."
+   },
+   "4": {
+    "why": [
+     "manage familiar topics, but only convey basic meaning on unfamiliar ones",
+     "make frequent errors and inappropriate choices of words",
+     "rarely attempt paraphrase"
+    ],
+    "feedback": "You manage familiar topics but struggle with less familiar ones, and often choose the wrong word. Build vocabulary topic by topic, and try explaining a word in other words when you get stuck."
+   },
+   "3": {
+    "why": [
+     "use simple vocabulary, mainly for personal information",
+     "don't have enough vocabulary for unfamiliar topics"
+    ],
+    "feedback": "Your vocabulary is mostly about yourself and everyday life. Learn key words for common IELTS topics such as work, study, hobbies and travel."
+   },
+   "2": {
+    "why": [
+     "use only isolated words or memorised phrases",
+     "can communicate little without mime or gesture"
+    ],
+    "feedback": "You used mostly single words or memorised phrases. Focus on learning everyday vocabulary in short, useful phrases."
+   },
+   "1": {
+    "why": [
+     "produce no more than a few isolated words",
+     "can't communicate"
+    ],
+    "feedback": "Only a few words were produced. Start by building basic everyday vocabulary."
+   },
+   "0": {
+    "why": [
+     "did not attend, or",
+     "did not complete the test"
+    ],
+    "feedback": "No score – the test was not attended or not completed."
+   }
+  },
+  "Grammatical range & accuracy": {
+   "9": {
+    "why": [
+     "use precise, accurate structures at all times",
+     "make only the kind of slips native speakers make"
+    ],
+    "feedback": "Your grammar is precise and accurate throughout. Excellent."
+   },
+   "8": {
+    "why": [
+     "use a wide range of structures flexibly",
+     "produce mostly error-free sentences",
+     "make only occasional, non-systematic errors (a few basic ones may persist)"
+    ],
+    "feedback": "You use a wide range of structures and most of your sentences are error-free. Tidy up the few basic errors that still appear."
+   },
+   "7": {
+    "why": [
+     "use a range of structures flexibly",
+     "produce error-free sentences frequently",
+     "use simple and complex sentences effectively despite some errors",
+     "still make a few basic errors"
+    ],
+    "feedback": "You use a range of structures well and many of your sentences are error-free. Work on the few basic errors that keep repeating."
+   },
+   "6": {
+    "why": [
+     "mix short and complex sentences, with limited flexibility",
+     "make frequent errors in complex structures",
+     "rarely let these errors block communication"
+    ],
+    "feedback": "You mix simple and complex sentences, but the complex ones often contain errors. Practise accuracy in structures like relative clauses, conditionals and tense changes."
+   },
+   "5": {
+    "why": [
+     "control basic sentence forms fairly well",
+     "attempt complex structures, but with limited range",
+     "nearly always make errors in complex structures, sometimes needing to reformulate"
+    ],
+    "feedback": "Your basic sentences are fairly accurate. Try more complex sentences and focus on getting them right, e.g. linking clauses with 'because', 'although' and 'which'."
+   },
+   "4": {
+    "why": [
+     "produce basic sentences, some short ones error-free",
+     "rarely use subordinate clauses",
+     "give short turns with repetitive structures",
+     "make frequent errors"
+    ],
+    "feedback": "You can make basic sentences, but your answers are short and errors are frequent. Practise building longer sentences with 'because', 'when' and 'if'."
+   },
+   "3": {
+    "why": [
+     "attempt basic sentence forms",
+     "make numerous errors, except in memorised phrases"
+    ],
+    "feedback": "Your sentences contain many errors outside memorised phrases. Focus on accurate basic sentences and simple tenses."
+   },
+   "2": {
+    "why": [
+     "show no evidence of basic sentence forms"
+    ],
+    "feedback": "You did not yet produce full sentences. Start with simple, complete sentences about yourself."
+   },
+   "1": {
+    "why": [
+     "produce no rateable language beyond memorised phrases"
+    ],
+    "feedback": "No rateable language was produced. Start with basic sentence patterns."
+   },
+   "0": {
+    "why": [
+     "did not attend, or",
+     "did not complete the test"
+    ],
+    "feedback": "No score – the test was not attended or not completed."
+   }
+  },
+  "Pronunciation": {
+   "9": {
+    "why": [
+     "use the full range of pronunciation features to convey precise and subtle meaning",
+     "sustain flexible connected speech throughout",
+     "are effortless to understand (accent has no effect)"
+    ],
+    "feedback": "Your pronunciation is clear, natural and effortless to understand. Excellent."
+   },
+   "8": {
+    "why": [
+     "use a wide range of features",
+     "sustain appropriate rhythm, with flexible stress and intonation (occasional lapses)",
+     "are easy to understand throughout (accent has minimal effect)"
+    ],
+    "feedback": "You are easy to understand and your rhythm and intonation sound natural. Keep working on the occasional lapse in stress during longer answers."
+   },
+   "7": {
+    "why": [
+     "show ALL the positive features of band 6",
+     "and SOME, but not all, of the features of band 8"
+    ],
+    "feedback": "Your pronunciation is generally clear and well controlled. To move up, keep your rhythm and intonation natural all the way through longer answers."
+   },
+   "6": {
+    "why": [
+     "use a range of features, with variable control",
+     "chunk mostly appropriately, but rhythm suffers (weak stress-timing or speaking too fast)",
+     "use stress and intonation effectively only some of the time",
+     "occasionally mispronounce words or sounds, causing some unclarity",
+     "can generally be understood without much effort"
+    ],
+    "feedback": "You are generally easy to understand. Work on word and sentence stress, slow down slightly, and use intonation to sound more natural in longer answers."
+   },
+   "5": {
+    "why": [
+     "show ALL the positive features of band 4",
+     "and SOME, but not all, of the features of band 6"
+    ],
+    "feedback": "You are understood most of the time, but your control of stress, rhythm and intonation is limited. Practise sentence stress and pronouncing difficult sounds clearly."
+   },
+   "4": {
+    "why": [
+     "use a limited range of features",
+     "chunk acceptably at times, with frequent rhythm lapses",
+     "have limited control of stress and intonation",
+     "frequently mispronounce words or sounds, causing unclarity",
+     "make the listener work hard, with some parts not understood"
+    ],
+    "feedback": "Some words and sounds are often mispronounced, which makes you hard to understand at times. Practise your problem sounds and speak in short groups of words with clear stress."
+   },
+   "3": {
+    "why": [
+     "show SOME features of band 2",
+     "and SOME, but not all, of the features of band 4"
+    ],
+    "feedback": "Your speech is often difficult to understand. Focus on pronouncing individual sounds and common words clearly."
+   },
+   "2": {
+    "why": [
+     "use few acceptable features",
+     "can't manage connected speech because of delivery problems",
+     "mispronounce most words, conveying little meaning",
+     "are often unintelligible"
+    ],
+    "feedback": "Most words were hard to understand. Practise individual sounds and short everyday words."
+   },
+   "1": {
+    "why": [
+     "produce only occasional recognisable words or sounds",
+     "convey no overall meaning (unintelligible)"
+    ],
+    "feedback": "Your speech could not be understood. Start with basic sounds and very common words."
+   },
+   "0": {
+    "why": [
+     "did not attend, or",
+     "did not complete the test"
+    ],
+    "feedback": "No score – the test was not attended or not completed."
+   }
+  }
+ },
+ "comments": [
+  "Great job!",
+  "Keep up the great work!",
+  "You're improving so much!",
+  "So proud of your progress!",
+  "Fantastic effort today!",
+  "You've got this!",
+  "Keep practising, you're getting there!",
+  "Brilliant speaking!",
+  "Well done, keep it up!",
+  "Amazing confidence!",
+  "Small steps, big progress!",
+  "Don't give up, you're doing great!"
+ ]
+}

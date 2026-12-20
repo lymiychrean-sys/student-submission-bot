@@ -55,3 +55,10 @@ def test_failed_send_stays_approved_and_is_flagged(folder):
     result = results.load(folder)[KEY]
     assert result["status"] == "approved"
     assert "blocked" in result["error"]
+
+
+def test_every_action_on_the_page_has_a_handler():
+    page = (Path(__file__).parents[1] / "dashboard" / "page.html").read_text()
+    for handler in ["approve\").onclick", "send\").onclick", "feedback\").onchange",
+                    "edit\").onclick", "cancel\").onclick", "scoring\").onsubmit"]:
+        assert f'$("{handler}' in page

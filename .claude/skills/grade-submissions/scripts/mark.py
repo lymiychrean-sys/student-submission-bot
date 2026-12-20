@@ -38,26 +38,33 @@ def words(files):
                     print([round(value) for value in line["bbox"]], text)
 
 
+def scale_of(page):
+    """How much larger than A4 the page is, so that marking stays readable."""
+    return page.rect.width / 595
+
+
 def circle_wrong(document, marks):
     """Circle each wrong answer, write the correct one and return the score."""
     for wrong in marks["wrong"]:
         page = document[wrong["page"] - 1]
-        box = pymupdf.Rect(wrong["box"]) + (-4, -2, 4, 2)
-        page.draw_oval(box, color=RED, width=1.2)
+        scale = scale_of(page)
+        size = FONT_SIZE * scale
+        box = pymupdf.Rect(wrong["box"]) + (-4 * scale, -2 * scale, 4 * scale, 2 * scale)
+        page.draw_oval(box, color=RED, width=1.2 * scale)
         answer = wrong["correct"]
-        x, y = box.x1 + 6, box.y1 - 4
-        if x + pymupdf.get_text_length(answer, fontsize=FONT_SIZE) > page.rect.width:
-            x, y = box.x0, box.y0 - 2
+        x, y = box.x1 + 6 * scale, box.y1 - 4 * scale
+        if x + pymupdf.get_text_length(answer, fontsize=size) > page.rect.width:
+            x, y = box.x0, box.y0 - 2 * scale
         x, y = wrong.get("at", (x, y))
-        page.insert_text((x, y), answer, fontsize=FONT_SIZE, color=RED)
+        page.insert_text((x, y), answer, fontsize=size, color=RED)
 
     marks["score"] = marks["total"] - len(marks["wrong"])
     return f"Score: {marks['score']}/{marks['total']}"
 
 
 def band(criteria):
-    """Average the criterion bands, rounded down to the nearest half band."""
-    return int(sum(criteria.values()) / len(criteria) * 2) / 2
+    """Average the criterion bands to the nearest half band; .25 and .75 go up."""
+    return int(sum(criteria.values()) / len(criteria) * 2 + 0.5) / 2
 
 
 def annotate_writing(document, marks):
@@ -65,8 +72,10 @@ def annotate_writing(document, marks):
     for number, comment in enumerate(marks["comments"], start=1):
         page = document[comment["page"] - 1]
         box = pymupdf.Rect(comment["box"])
-        page.draw_line(box.bl, box.br, color=RED, width=1.2)
-        page.insert_text((box.x1 + 1, box.y0 + 4), str(number), fontsize=8, color=RED)
+        scale = scale_of(page)
+        page.draw_line(box.bl, box.br, color=RED, width=1.2 * scale)
+        corner = (box.x1 + scale, box.y0 + 4 * scale)
+        page.insert_text(corner, str(number), fontsize=8 * scale, color=RED)
 
     marks["score"] = band(marks["bands"])
     note = f"Band: {marks['score']}/9"
@@ -99,7 +108,8 @@ def mark(out, marks_file, files):
     add_marking = annotate_writing if "bands" in marks else circle_wrong
     note = add_marking(document, marks)
     marks["status"] = "pending"
-    document[0].insert_text((36, 30), note, fontsize=16, color=RED)
+    scale = scale_of(document[0])
+    document[0].insert_text((36 * scale, 30 * scale), note, fontsize=16 * scale, color=RED)
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     document.save(out)

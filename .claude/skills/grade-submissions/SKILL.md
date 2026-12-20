@@ -5,8 +5,8 @@ description: Fetch new IELTS homework from the Telegram bot's storage, mark it a
 
 # Grade submissions
 
-Prepares work for the teacher to review. Never write to the Google Sheet or send
-anything to a student.
+Prepares work for the teacher to review. Never send anything to a student, and
+write to the Google Sheet only as described under Recording scores.
 
 Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions`.
 
@@ -41,6 +41,27 @@ Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions
 9. Report a table of student, type, score and file, then anything skipped or
    unclear (unreadable answers, doubtful marks).
 
+10. Record scores for work already sent (see below).
+
+## Recording scores
+
+Use the Google Sheets connector on the sheet "IELTS Club Tracker: Attendance and
+Scores" (id `1GwMn9oWkW9IPv0xNFsUnZmb4gzk-krrhSBapuCNR8aU`).
+
+- Record only marks with `"status": "sent"` and no `"logged"` field. The
+  teacher's approval of the send covers it.
+- Read the `Homework` and `Weekly feedback` tabs first.
+- `Homework`: put the raw score (or band) where the student's row meets the
+  column for that assignment. Leave the other columns alone.
+- `Weekly feedback`: append Week, Homework, Student name, Skill, Score
+  ("31/40"), Strength, To work on, Trainer's comment (the message sent) and Date
+  marked.
+- Ask the teacher instead of writing if the name is not in the sheet, the
+  assignment has no clear column, a score is already there, or the column's
+  "Max score" differs from what was marked.
+- After writing, read the cells back, then set `"logged": "<date>"` in the marks
+  file.
+
 ## Reading and listening
 
 - Mark only wrong answers. Blank answers are wrong: box the question number.
@@ -55,7 +76,7 @@ Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions
 - The task question must be in the submission or in `answer-keys/<Label>.pdf`.
   Without it, skip the work and ask the teacher for the question.
 - Give each of the four criteria a whole band from 0 to 9. The script averages
-  them and rounds down to the nearest half band.
+  them to the nearest half band, with .25 and .75 going up.
 - Under 150 words (Task 1) or 250 (Task 2): count the words and reflect it in
   the task criterion.
 - Comment on the errors and weak points that matter most. Box the exact words;
@@ -96,6 +117,13 @@ Nice work, <first name>! You got 28/40.
 - No question numbers.
 - No closing line such as "Keep up the great work", and no emojis.
 
+## Speaking
+
+Skip speaking videos. The teacher scores them in the dashboard, which writes the
+report. Speaking results have `bands` and `parts`: when recording scores, put the
+score in the `Speaking part N` column of each listed part. Their Trainer's comment
+is `comments` and `own` from the marks file; the message does not repeat it.
+
 ## Not supported yet
 
-Speaking and videos (the teacher scores them).
+Videos for other homework types (the teacher scores them).
