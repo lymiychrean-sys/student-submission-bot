@@ -2,7 +2,7 @@
 
 A Telegram bot for collecting and grading IELTS preparation homework. Students submit their work, Claude grades it, the teacher approves it, and the bot returns it.
 
-**Status:** in development. Registration, submission and storage are deployed and working. Grading, review and sending are not built.
+**Status:** in development. Registration, submission and storage are deployed and working. Grading, review and sending run on the teacher's computer. Video results and Google Sheets logging are not built.
 
 ## How it works
 
@@ -96,6 +96,15 @@ Do this before students use the bot. Until then, videos are not forwarded and vi
 | Add or remove a type (teacher) | **Edit homework types** button |
 | Update the live bot after code changes | `uv run pywrangler deploy` |
 | View live logs | `uv run pywrangler tail` |
+
+## Grading and sending
+
+1. In Claude Code, say "grade new submissions".
+2. Run `uv run python dashboard/app.py`. The dashboard opens in the browser.
+3. Check each PDF, edit its feedback and click **Approve**.
+4. Click **Send all approved**, then click again to confirm.
+
+The dashboard reads `BOT_TOKEN` from `.env`. A failed send stays approved and shows the reason.
 
 ## Development
 

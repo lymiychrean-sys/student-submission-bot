@@ -7,5 +7,6 @@ node_modules/
 python_modules/
 __pycache__/
 answer-keys/
+rubrics/
 work/
 .DS_Store

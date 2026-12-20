@@ -1,5 +1,7 @@
 """Find text in a submission and draw red marking on it.
 
+Marks with "bands" are writing; marks with "wrong" are reading or listening.
+
 mark.py words FILE...             list each line of text with its position
 mark.py mark OUT MARKS FILE...    write the marked PDF and fill in the score
 """
@@ -36,12 +38,8 @@ def words(files):
                     print([round(value) for value in line["bbox"]], text)
 
 
-def mark(out, marks_file, files):
-    """Circle each wrong answer, write the correct one and add the score."""
-    marks_path = Path(marks_file)
-    marks = json.loads(marks_path.read_text())
-    document = load(files)
-
+def circle_wrong(document, marks):
+    """Circle each wrong answer, write the correct one and return the score."""
     for wrong in marks["wrong"]:
         page = document[wrong["page"] - 1]
         box = pymupdf.Rect(wrong["box"]) + (-4, -2, 4, 2)
@@ -54,8 +52,53 @@ def mark(out, marks_file, files):
         page.insert_text((x, y), answer, fontsize=FONT_SIZE, color=RED)
 
     marks["score"] = marks["total"] - len(marks["wrong"])
+    return f"Score: {marks['score']}/{marks['total']}"
+
+
+def band(criteria):
+    """Average the criterion bands, rounded down to the nearest half band."""
+    return int(sum(criteria.values()) / len(criteria) * 2) / 2
+
+
+def annotate_writing(document, marks):
+    """Underline and number each comment, list them at the end and return the band."""
+    for number, comment in enumerate(marks["comments"], start=1):
+        page = document[comment["page"] - 1]
+        box = pymupdf.Rect(comment["box"])
+        page.draw_line(box.bl, box.br, color=RED, width=1.2)
+        page.insert_text((box.x1 + 1, box.y0 + 4), str(number), fontsize=8, color=RED)
+
+    marks["score"] = band(marks["bands"])
+    note = f"Band: {marks['score']}/9"
+    lines = [note]
+    lines += [f"{criterion}: {value}" for criterion, value in marks["bands"].items()]
+    lines += [f"{n}. {c['text']}" for n, c in enumerate(marks["comments"], start=1)]
+    add_text_pages(document, lines)
+    return note
+
+
+def add_text_pages(document, lines):
+    """Append the lines as wrapped paragraphs on as many new pages as needed."""
+    page, top = document.new_page(), 50
+    for line in lines:
+        area = pymupdf.Rect(50, top, page.rect.width - 50, page.rect.height - 50)
+        spare = page.insert_textbox(area, line, fontsize=FONT_SIZE, color=RED)
+        if spare < 0:
+            page, top = document.new_page(), 50
+            area = pymupdf.Rect(50, top, page.rect.width - 50, page.rect.height - 50)
+            spare = page.insert_textbox(area, line, fontsize=FONT_SIZE, color=RED)
+        top = area.y1 - spare + 8
+
+
+def mark(out, marks_file, files):
+    """Write the marked PDF and fill in the score."""
+    marks_path = Path(marks_file)
+    marks = json.loads(marks_path.read_text())
+    document = load(files)
+
+    add_marking = annotate_writing if "bands" in marks else circle_wrong
+    note = add_marking(document, marks)
     marks["status"] = "pending"
-    note = f"Score: {marks['score']}/{marks['total']}"
     document[0].insert_text((36, 30), note, fontsize=16, color=RED)
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)
