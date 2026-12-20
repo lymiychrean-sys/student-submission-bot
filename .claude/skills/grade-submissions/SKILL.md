@@ -13,8 +13,8 @@ Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions
 ## Steps
 
 1. Fetch: `uv run python SKILL/scripts/fetch.py`
-2. Find work to mark: files in `work/submissions/<type>/<student>/` with no
-   matching `work/marked/<type>/<student>/<date>.json`. Files from one student,
+2. Find work to mark: files in `work/submissions/<student>/<type>/` with no
+   matching `work/marked/<student>/<type>/<date>.json`. Files from one student,
    type and date are pages of one submission.
 3. Find the key in `answer-keys/`. The type `week-1-listening` uses
    `Week 1 Listening.pdf`. No key: skip it and tell the teacher.
@@ -23,7 +23,7 @@ Run commands from the project root. `SKILL` is `.claude/skills/grade-submissions
 5. Get positions: `uv run --group grading python SKILL/scripts/mark.py words FILE...`
    For photos and scans there is no text; estimate each box from the image,
    using the printed page size.
-6. Write `work/marked/<type>/<student>/<date>.json`:
+6. Write `work/marked/<student>/<type>/<date>.json`:
 
    ```json
    {"student": "Name", "type": "week-1-listening", "total": 40,

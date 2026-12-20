@@ -29,7 +29,7 @@ def request(token, url):
 
 
 def main():
-    """Save each new submission under work/, keeping its storage path."""
+    """Save each new submission under work/submissions/<student>/<type>/."""
     token = login_token()
     account = json.loads(request(token, f"{API}/accounts"))["result"][0]["id"]
     objects = f"{API}/accounts/{account}/r2/buckets/{BUCKET}/objects"
@@ -38,7 +38,8 @@ def main():
         query = urllib.parse.urlencode(params)
         page = json.loads(request(token, f"{objects}?{query}"))
         for item in page["result"]:
-            path = ROOT / "work" / item["key"]
+            _, homework, student, name = item["key"].split("/")
+            path = ROOT / "work" / "submissions" / student / homework / name
             if not path.exists():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(request(token, f"{objects}/{urllib.parse.quote(item['key'])}"))
